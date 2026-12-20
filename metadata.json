@@ -1,0 +1,6 @@
+{
+  "name": "Alarmlar Sustu",
+  "description": "Yazılım mühendisliği öğrencileri için Ada Hastanesi'nde geçen, mimari, test ve KVKK kararlarını öğreten etkileşimli Türkçe hikaye oyunu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
