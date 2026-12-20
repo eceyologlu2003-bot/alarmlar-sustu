@@ -6,9 +6,9 @@ Not: Hastane, bebekler ve tüm veriler kurgusaldır. Gerçek hasta verisi yoktur
 
 ## Bağlantılar
 
-- Çalışan uygulama (AI Studio): [LINK BURAYA]
-- Tasarım (Stitch): [LINK BURAYA]
-- Demo video (60 sn): [LINK BURAYA]
+- Çalışan uygulama (AI Studio): https://alarmlar-sustu.ai.studio
+- Tasarım (Stitch): https://stitch.google.com/projects/608603315680857711
+- Demo video (Cypress koşusu, 27 sn): https://github.com/eceyologlu2003-bot/alarmlar-sustu/blob/main/cypress/videos/alarmlar.cy.js.mp4
 
 ## Dosyalar
 
@@ -22,3 +22,10 @@ Not: Hastane, bebekler ve tüm veriler kurgusaldır. Gerçek hasta verisi yoktur
 1. **Skor tablosu:** Amaç yarışmak değil kararların sonuçlarını anlamak, puan oyuncuyu doğru şıkkı tahmine iter.
 2. **Birden fazla hastane senaryosu:** Tek senaryoda 3 kararı ve tutor'u iyi ölçmek, senaryo çoğaltmaktan daha değerli.
 3. **Başka dilde oynama:** Hedef kitle Türkçe konuşan öğrenciler ve KVKK konusu Türkiye'ye özgü.
+
+## Testleri çalıştırma
+
+Testler `cypress/e2e/alarmlar.cy.js` içinde, canlı uygulamaya karşı çalışır:
+
+    npm install cypress --save-dev
+    npx cypress run
