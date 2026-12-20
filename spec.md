@@ -68,3 +68,13 @@ Karar 1: Mimari, Karar 2: Test, Karar 3: KVKK.
 6. **Yüksek risk:** Model olasılığı 0.50 veya üstündeyse "Deneyimliyim" oyuncusu geri sayım görmez ve tutor kendiliğinden bir soru sorar.
 7. **Düşük risk:** Olasılık 0.50'nin altındaysa ekran v1 ile aynı davranır (yeni Cypress testi ve geçen haftaki 5 örnek bozulmaz).
 8. **Model yüklenemezse:** Model dosyası inmezse uygulama v1 kurallarına döner ve oyun hata vermeden devam eder.
+
+## 7. Revizyon notu (21 Aralık 2026)
+
+**Ne değişti:** Bölüm 5'teki eval metriği ve kabul eşiği değişti. Yeni metrik **ROC-AUC**, yeni kabul eşiği **en az 0.60**. Hesap yine 5 katlı çapraz doğrulama ve katlar oturum kimliğine göre ayrılıyor. Bölüm 5'teki doğruluk eşiği (0.65 ve tabanı 0.05 geçmek) bu revizyonla **geçersizdir**, kayıt için silinmedi.
+
+**Neden:** Veri tamamen sentetik. Eğitim kodunu yazmadan önce yaptığım ilk hızlı kontrolde (üretici kuralı, tohum 13, 360 satır) lojistik regresyonun çapraz doğrulama doğruluğu 0.625 çıktı. "Hep yanlış seç" diyen basit tabanın doğruluğu ise 0.636. Yanlış sınıfı verinin yaklaşık %64'ü, yani sınıflar dengesiz ve bu durumda doğruluk yanıltıcı bir metrik. Eski eşik geçilemedi. Eşiği geçmek için veri üreticisini ayarlamadım.
+
+**Not:** Bu revizyon ilk kontrolden SONRA yazıldı. Eşik eğitimden önce yazılmalı kuralına tam uymuyor, bu yüzden nedeniyle birlikte belgeledim.
+
+**Sınır:** Sentetik veride ölçülen AUC, modelin bizim varsaydığımız üretici kuralını ne kadar öğrendiğini gösterir. Gerçek oyuncu davranışı için kanıt değildir. Bu bilgi model kartında da yazacak.

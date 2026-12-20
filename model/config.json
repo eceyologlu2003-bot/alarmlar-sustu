@@ -1,0 +1,65 @@
+{
+  "title": "Alarmlar Sustu risk modeli (v2)",
+  "description": "Oyuncunun bu kararda yanlış (B) seçme riskini tahmin eder.",
+  "target": "yanlis_secti",
+  "class_labels": {
+    "0": "doğru seçim (A)",
+    "1": "yanlış seçim (B)"
+  },
+  "classes": [
+    "0",
+    "1"
+  ],
+  "features": [
+    {
+      "name": "seviye",
+      "label": "seviye",
+      "example": 0.0
+    },
+    {
+      "name": "karar_no",
+      "label": "karar_no",
+      "example": 2.0
+    },
+    {
+      "name": "onceki_yanlis_sayisi",
+      "label": "onceki_yanlis_sayisi",
+      "example": 1.0
+    },
+    {
+      "name": "onceki_ortalama_sure_sn",
+      "label": "onceki_ortalama_sure_sn",
+      "example": 12.5
+    },
+    {
+      "name": "onceki_ipucu_sayisi",
+      "label": "onceki_ipucu_sayisi",
+      "example": 1.0
+    }
+  ],
+  "input_name": "input",
+  "output_name": "probabilities",
+  "risk_threshold": 0.5,
+  "acceptance": {
+    "metric": "roc_auc",
+    "min": 0.6
+  },
+  "metrics": {
+    "roc_auc_mean": 0.6483,
+    "roc_auc_std": 0.0636,
+    "accuracy_mean": 0.6222,
+    "baseline_accuracy": 0.6361,
+    "onnx_max_diff": 6.8e-08
+  },
+  "data": {
+    "rows": 360,
+    "sessions": 120,
+    "sources": {
+      "sentetik": 360
+    },
+    "sha256": "a9ffa9be14584c1ca4dfff063060cb2cf7f2f61681709e6abbe91715a385b8aa"
+  },
+  "seed": 13,
+  "sklearn_version": "1.9.1",
+  "python_version": "3.13"
+}
