@@ -8,7 +8,7 @@ Not: Hastane, bebekler ve tüm veriler kurgusaldır. Gerçek hasta verisi yoktur
 
 - Çalışan uygulama (AI Studio): https://alarmlar-sustu.ai.studio
 - Tasarım (Stitch): https://stitch.google.com/projects/608603315680857711
-- Demo video (Cypress koşusu, 27 sn): https://github.com/eceyologlu2003-bot/alarmlar-sustu/blob/main/cypress/videos/alarmlar.cy.js.mp4
+- Demo video (Cypress koşusu, 27 sn): https://github.com/eceyologlu2003-bot/alarmlar-sustu/raw/main/cypress/videos/alarmlar.cy.js.mp4
 
 ## Dosyalar
 
