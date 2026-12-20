@@ -27,6 +27,7 @@ interface DecisionScreenProps {
   timedOut: boolean;
   onChoose: (choice: ChoiceKey, isTimeout: boolean) => void;
   onContinue: () => void;
+  onHint: () => void;
 }
 
 const EXPERIENCED_SECONDS = 60;
@@ -42,6 +43,7 @@ export function DecisionScreen({
   timedOut,
   onChoose,
   onContinue,
+  onHint,
 }: DecisionScreenProps) {
   const isBeginner = level === "Yeni başladım";
   const isExperienced = level === "Deneyimliyim";
@@ -153,6 +155,7 @@ export function DecisionScreen({
   }
 
   function handleOpenHint() {
+    onHint();
     setTutorOpen(true);
     if (tutorEntries.length === 0 && !tutorLoading) {
       void requestTutorQuestion([]);

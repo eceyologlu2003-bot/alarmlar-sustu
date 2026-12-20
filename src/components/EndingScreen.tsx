@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AlertTriangle, CheckCircle2, RotateCcw } from "lucide-react";
 import {
   BAD_ENDING_TITLE,
@@ -8,6 +9,7 @@ import {
   Level,
   Role,
 } from "../data/story";
+import { CSV_BASLIK } from "../data/oturumKaydi";
 import { SceneVisual } from "./SceneVisual";
 
 interface EndingScreenProps {
@@ -15,6 +17,7 @@ interface EndingScreenProps {
   level: Level;
   role: Role;
   onReplay: () => void;
+  csvSatirlari: string[] | null;
 }
 
 export function EndingScreen({
@@ -22,7 +25,20 @@ export function EndingScreen({
   level,
   role,
   onReplay,
+  csvSatirlari,
 }: EndingScreenProps) {
+  const [kopyalandi, setKopyalandi] = useState(false);
+  const csvMetni = csvSatirlari ? csvSatirlari.join("\n") : "";
+
+  async function handleKopyala() {
+    try {
+      await navigator.clipboard.writeText(csvMetni);
+      setKopyalandi(true);
+    } catch {
+      setKopyalandi(false);
+    }
+  }
+
   const failedRecords = records.filter((item) => item.choice === "B");
   const isGoodEnding = failedRecords.length === 0;
 
@@ -147,6 +163,37 @@ export function EndingScreen({
             );
           })}
         </section>
+
+        {csvSatirlari && (
+          <section
+            data-testid="veri-kutusu"
+            className="rounded-2xl border border-[#93CCFF]/25 bg-[#111C3D] p-4 space-y-3"
+          >
+            <p className="text-sm font-semibold text-white">
+              Veri toplama modu: bu oturumun {csvSatirlari.length} satırı
+            </p>
+            <p className="text-xs text-slate-300">
+              Aşağıdaki satırları kopyalayıp bana gönder. Kişisel bilgi içermez.
+            </p>
+            <pre
+              data-testid="veri-satirlari"
+              className="overflow-x-auto rounded-lg bg-[#0A122A] p-3 text-xs text-[#93CCFF]"
+            >
+              {csvMetni}
+            </pre>
+            <button
+              type="button"
+              data-testid="veri-kopyala"
+              onClick={handleKopyala}
+              className="min-h-[44px] rounded-xl border border-[#93CCFF]/40 px-4 py-2 text-sm font-medium text-[#93CCFF] hover:bg-[#17254E] hover:text-white"
+            >
+              {kopyalandi ? "Kopyalandı" : "Satırları kopyala"}
+            </button>
+            <p className="text-[11px] text-slate-400">
+              Sütunlar: {CSV_BASLIK}
+            </p>
+          </section>
+        )}
 
         <div className="pt-1">
           <button

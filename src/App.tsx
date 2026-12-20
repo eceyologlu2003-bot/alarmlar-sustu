@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ChoiceKey,
   DECISIONS,
@@ -10,6 +10,11 @@ import {
 import { DecisionScreen } from "./components/DecisionScreen";
 import { EndingScreen } from "./components/EndingScreen";
 import { SetupScreen } from "./components/SetupScreen";
+import {
+  KararOlcumu,
+  satirlariUret,
+  yeniOturumId,
+} from "./data/oturumKaydi";
 
 type ScreenMode = "setup" | "story" | "ending";
 
@@ -24,6 +29,14 @@ export default function App() {
   const [timedOut, setTimedOut] = useState(false);
   const [records, setRecords] = useState<DecisionRecord[]>([]);
 
+  // Veri Toplama Modu: adres ?veri=1 ile açılırsa bitişte CSV satırları gösterilir
+  const veriModu =
+    new URLSearchParams(window.location.search).get("veri") === "1";
+  const [olcumler, setOlcumler] = useState<KararOlcumu[]>([]);
+  const [oturumId, setOturumId] = useState(() => yeniOturumId());
+  const baslangicRef = useRef(Date.now());
+  const ipucuRef = useRef(0);
+
   const currentDecision = DECISIONS[stepIndex];
 
   function handleStart() {
@@ -34,7 +47,15 @@ export default function App() {
     setSelectedChoice(null);
     setTimedOut(false);
     setRecords([]);
+    setOlcumler([]);
+    setOturumId(yeniOturumId());
+    baslangicRef.current = Date.now();
+    ipucuRef.current = 0;
     setScreen("story");
+  }
+
+  function handleHint() {
+    ipucuRef.current += 1;
   }
 
   function handleChoose(choice: ChoiceKey, isTimeout: boolean) {
@@ -43,6 +64,13 @@ export default function App() {
     }
     setSelectedChoice(choice);
     setTimedOut(isTimeout);
+    const olcum: KararOlcumu = {
+      choice,
+      timedOut: isTimeout,
+      seconds: (Date.now() - baslangicRef.current) / 1000,
+      hints: ipucuRef.current,
+    };
+    setOlcumler((prev) => [...prev, olcum]);
     setRecords((prev) => [
       ...prev,
       {
@@ -59,6 +87,8 @@ export default function App() {
       setStepIndex((prev) => prev + 1);
       setSelectedChoice(null);
       setTimedOut(false);
+      baslangicRef.current = Date.now();
+      ipucuRef.current = 0;
     } else {
       setScreen("ending");
     }
@@ -70,6 +100,7 @@ export default function App() {
     setSelectedChoice(null);
     setTimedOut(false);
     setRecords([]);
+    setOlcumler([]);
   }
 
   return (
@@ -109,6 +140,16 @@ export default function App() {
       </header>
 
       <main className="mx-auto flex-1 w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        {screen === "setup" && veriModu && (
+          <p
+            data-testid="veri-bilgi"
+            className="mb-4 rounded-xl border border-[#93CCFF]/25 bg-[#111C3D] p-3 text-xs text-slate-300"
+          >
+            Veri toplama modu: yalnızca seçimlerin ve karar sürelerin kaydedilir.
+            Ad, e-posta, konum gibi kişisel bilgi toplanmaz.
+          </p>
+        )}
+
         {screen === "setup" && (
           <SetupScreen
             level={level}
@@ -133,6 +174,7 @@ export default function App() {
             timedOut={timedOut}
             onChoose={handleChoose}
             onContinue={handleContinue}
+            onHint={handleHint}
           />
         )}
 
@@ -142,6 +184,9 @@ export default function App() {
             level={level}
             role={role}
             onReplay={handleReplay}
+            csvSatirlari={
+              veriModu && level ? satirlariUret(oturumId, level, olcumler) : null
+            }
           />
         )}
       </main>

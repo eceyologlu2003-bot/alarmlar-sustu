@@ -36,3 +36,35 @@ stateDiagram-v2
 
 Her karar ekranında oyuncu "İpucu" isteyebilir; tutor soru sorar, oyuncu aynı karara döner.
 Karar 1: Mimari, Karar 2: Test, Karar 3: KVKK.
+
+
+## 5. Model gereksinimi (v2)
+
+**Amaç:** Oyuncu bir karar ekranına girerken "bu kararda yanlış (B) seçme riski" tahmin edilir. Risk yüksekse uygulama oyuncuya yardım eder, düşükse hiçbir şey değiştirmez.
+
+**Model:** Küçük lojistik regresyon (sklearn), ONNX olarak tarayıcıda çalışır.
+
+**Girdiler (bu sırayla):** `seviye`, `karar_no`, `onceki_yanlis_sayisi`, `onceki_ortalama_sure_sn`, `onceki_ipucu_sayisi`
+
+**Çıktı:** `yanlis_secti` sınıfı için olasılık (0 ile 1 arası).
+
+**Davranış kuralı:** Olasılık 0.50 veya üstündeyse "yüksek risk" sayılır:
+- "Deneyimliyim" oyuncusunda 60 sn geri sayım kalkar.
+- Tutor oyuncu istemeden bir yönlendirme sorusu sorar.
+
+**Eval metriği:** 5 katlı çapraz doğrulama doğruluğu. Katlar oturum kimliğine göre ayrılır, yani aynı oturumun satırları hem eğitimde hem testte olmaz.
+
+**Kabul eşiği (altın standart, eğitimden önce yazıldı):**
+- Çapraz doğrulama doğruluğu en az **0.65** olmalı.
+- Ayrıca hep çoğunluk sınıfını tahmin eden basit tabanı en az **0.05** geçmeli.
+- Eşiklerden biri sağlanmazsa `train.py` hata verip durur ve model yayınlanmaz.
+
+**ONNX ve sklearn farkı:** En fazla 1e-4.
+
+**Veri notu:** Veri küçük (en az 15 gerçek oturum, yaklaşık 45 satır). Sonuçlar kesin değil, dürüstçe ölçülüp model kartında sınırlarıyla yazılacak.
+
+## 6. Yeni kabul örnekleri (v2)
+
+6. **Yüksek risk:** Model olasılığı 0.50 veya üstündeyse "Deneyimliyim" oyuncusu geri sayım görmez ve tutor kendiliğinden bir soru sorar.
+7. **Düşük risk:** Olasılık 0.50'nin altındaysa ekran v1 ile aynı davranır (yeni Cypress testi ve geçen haftaki 5 örnek bozulmaz).
+8. **Model yüklenemezse:** Model dosyası inmezse uygulama v1 kurallarına döner ve oyun hata vermeden devam eder.
