@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChoiceKey,
   DECISIONS,
@@ -10,11 +10,19 @@ import {
 import { DecisionScreen } from "./components/DecisionScreen";
 import { EndingScreen } from "./components/EndingScreen";
 import { SetupScreen } from "./components/SetupScreen";
+import { TaniPaneli } from "./components/TaniPaneli";
+import { MODEL_ACIK } from "./data/modelAyar";
 import {
   KararOlcumu,
   satirlariUret,
   yeniOturumId,
 } from "./data/oturumKaydi";
+import {
+  modeliYukle,
+  ozellikler,
+  riskTahmin,
+  RiskModeli,
+} from "./data/riskModeli";
 
 type ScreenMode = "setup" | "story" | "ending";
 
@@ -36,6 +44,63 @@ export default function App() {
   const [oturumId, setOturumId] = useState(() => yeniOturumId());
   const baslangicRef = useRef(Date.now());
   const ipucuRef = useRef(0);
+
+  // Teşhis paneli (parite testi): adres ?tani=1
+  const tani = new URLSearchParams(window.location.search).get("tani") === "1";
+
+  // v2: risk modeli. Yüklenemezse model null kalır ve uygulama v1 kurallarıyla çalışır.
+  const [model, setModel] = useState<RiskModeli | null>(null);
+  const [risk, setRisk] = useState<{ adim: number; p: number } | null>(null);
+
+  useEffect(() => {
+    if (!MODEL_ACIK) {
+      return;
+    }
+    let iptal = false;
+    modeliYukle().then((m) => {
+      if (!iptal) {
+        setModel(m);
+      }
+    });
+    return () => {
+      iptal = true;
+    };
+  }, []);
+
+  // Her karar ekranına girerken riski hesapla (yalnız önceki kararlardan).
+  useEffect(() => {
+    if (screen !== "story" || !model || !level) {
+      setRisk(null);
+      return;
+    }
+    let iptal = false;
+    const girdi = ozellikler(level, stepIndex + 1, olcumler);
+    riskTahmin(model, girdi)
+      .then((p) => {
+        if (!iptal) {
+          console.info("[Model] karar", stepIndex + 1, "risk", p.toFixed(4));
+          setRisk({ adim: stepIndex, p });
+        }
+      })
+      .catch((hata) => {
+        console.warn("[Model] tahmin hatası, v1 kuralları:", hata);
+        if (!iptal) {
+          setRisk(null);
+        }
+      });
+    return () => {
+      iptal = true;
+    };
+  }, [screen, stepIndex, model]);
+
+  const riskDegeri = risk !== null && risk.adim === stepIndex ? risk.p : null;
+  // Veri toplama modunda model yalnız GÖLGEDE çalışır (davranışı değiştirmez),
+  // yoksa toplanan veri modelin etkisiyle kirlenir (bkz. RELEASE.md, Shadow).
+  const riskYuksek =
+    !veriModu &&
+    model !== null &&
+    riskDegeri !== null &&
+    riskDegeri >= model.config.risk_threshold;
 
   const currentDecision = DECISIONS[stepIndex];
 
@@ -101,6 +166,10 @@ export default function App() {
     setTimedOut(false);
     setRecords([]);
     setOlcumler([]);
+  }
+
+  if (tani) {
+    return <TaniPaneli />;
   }
 
   return (
@@ -175,6 +244,8 @@ export default function App() {
             onChoose={handleChoose}
             onContinue={handleContinue}
             onHint={handleHint}
+            riskYuksek={riskYuksek}
+            riskDegeri={riskDegeri}
           />
         )}
 

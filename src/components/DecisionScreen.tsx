@@ -28,6 +28,8 @@ interface DecisionScreenProps {
   onChoose: (choice: ChoiceKey, isTimeout: boolean) => void;
   onContinue: () => void;
   onHint: () => void;
+  riskYuksek: boolean;
+  riskDegeri: number | null;
 }
 
 const EXPERIENCED_SECONDS = 60;
@@ -44,6 +46,8 @@ export function DecisionScreen({
   onChoose,
   onContinue,
   onHint,
+  riskYuksek,
+  riskDegeri,
 }: DecisionScreenProps) {
   const isBeginner = level === "Yeni başladım";
   const isExperienced = level === "Deneyimliyim";
@@ -76,7 +80,8 @@ export function DecisionScreen({
 
   // Countdown timer for "Deneyimliyim"
   useEffect(() => {
-    if (!isExperienced || isFeedbackPhase) {
+    // Model yüksek risk dedi: süre baskısı kalkar (v2 davranışı)
+    if (!isExperienced || isFeedbackPhase || riskYuksek) {
       return;
     }
 
@@ -95,7 +100,16 @@ export function DecisionScreen({
     }, 1000);
 
     return () => window.clearInterval(intervalId);
-  }, [decision.id, isExperienced, isFeedbackPhase]);
+  }, [decision.id, isExperienced, isFeedbackPhase, riskYuksek]);
+
+  // Model yüksek risk dedi: eğitmen kendiliğinden bir soru sorar.
+  // (Bu bir "ipucu isteği" sayılmaz, ipucu sayacı artmaz.)
+  useEffect(() => {
+    if (riskYuksek && !isFeedbackPhase && tutorEntries.length === 0 && !tutorLoading) {
+      setTutorOpen(true);
+      void requestTutorQuestion([]);
+    }
+  }, [riskYuksek, decision.id]);
 
   async function requestTutorQuestion(
     historyToSend: TutorEntry[],
@@ -234,7 +248,7 @@ export function DecisionScreen({
               {decision.title}
             </h2>
 
-            {isExperienced && !isFeedbackPhase && (
+            {isExperienced && !isFeedbackPhase && !riskYuksek && (
               <div
                 data-testid="decision-timer"
                 role="timer"
@@ -259,6 +273,17 @@ export function DecisionScreen({
           </p>
           <p className="text-sm text-[#93CCFF]/90">{decision.contextLine}</p>
         </div>
+
+        {riskYuksek && !isFeedbackPhase && (
+          <p
+            data-testid="model-notu"
+            className="rounded-xl border border-[#F97316]/40 bg-[#2A1410] p-3 text-xs sm:text-sm text-orange-100"
+          >
+            Model: bu karar için risk yüksek
+            {riskDegeri !== null ? ` (%${Math.round(riskDegeri * 100)})` : ""}.{" "}
+            {isExperienced ? "Süre baskısı kaldırıldı. " : ""}Eğitmen sana bir soru soruyor.
+          </p>
+        )}
 
         {!isFeedbackPhase ? (
           <div className="space-y-4">
@@ -291,6 +316,17 @@ export function DecisionScreen({
                 </span>
               </button>
             </div>
+
+            {!isBeginner && tutorOpen && (
+              <TutorBox
+                entries={tutorEntries}
+                loading={tutorLoading}
+                error={tutorError}
+                onSendFollowUp={handleSendFollowUp}
+                onRetry={handleRetryTutor}
+                onClose={() => setTutorOpen(false)}
+              />
+            )}
 
             {isBeginner && (
               <div className="pt-1 space-y-4">
