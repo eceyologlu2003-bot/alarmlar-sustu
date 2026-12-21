@@ -1,0 +1,56 @@
+{
+  "aciklama": "Python (Oracle) ile üretilen referans olasılıklar: yanlış seçme (sınıf 1).",
+  "tolerans": 0.0001,
+  "ornekler": [
+    {
+      "girdi": {
+        "seviye": 0,
+        "karar_no": 2,
+        "onceki_yanlis_sayisi": 1,
+        "onceki_ortalama_sure_sn": 12.5,
+        "onceki_ipucu_sayisi": 1
+      },
+      "p": 0.6388357877731323
+    },
+    {
+      "girdi": {
+        "seviye": 1,
+        "karar_no": 1,
+        "onceki_yanlis_sayisi": 0,
+        "onceki_ortalama_sure_sn": 0.0,
+        "onceki_ipucu_sayisi": 0
+      },
+      "p": 0.499850869178772
+    },
+    {
+      "girdi": {
+        "seviye": 1,
+        "karar_no": 3,
+        "onceki_yanlis_sayisi": 2,
+        "onceki_ortalama_sure_sn": 3.2,
+        "onceki_ipucu_sayisi": 0
+      },
+      "p": 0.8798696994781494
+    },
+    {
+      "girdi": {
+        "seviye": 0,
+        "karar_no": 3,
+        "onceki_yanlis_sayisi": 0,
+        "onceki_ortalama_sure_sn": 40.0,
+        "onceki_ipucu_sayisi": 2
+      },
+      "p": 0.5274332165718079
+    },
+    {
+      "girdi": {
+        "seviye": 0,
+        "karar_no": 2,
+        "onceki_yanlis_sayisi": 1,
+        "onceki_ortalama_sure_sn": 4.5,
+        "onceki_ipucu_sayisi": 0
+      },
+      "p": 0.7023648023605347
+    }
+  ]
+}
