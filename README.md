@@ -11,7 +11,7 @@ Not: Hastane, bebekler ve tüm veriler kurgusaldır. Gerçek hasta verisi yoktur
 - GitHub: https://github.com/eceyologlu2003-bot/alarmlar-sustu
 - Model (Hugging Face, commit sabitli): https://huggingface.co/eceyologlu/alarmlar-sustu-risk/tree/aaf7a364ee39eef8c0fcb7ca561538cb75e1ad34
 - Çalışan uygulama (AI Studio): https://alarmlar-sustu.ai.studio
-- Demo video (v2, 60-90 sn): https://github.com/eceyologlu2003-bot/alarmlar-sustu/raw/main/demo/demo-v2.mp4
+- Demo video (v2, 60-90 sn): https://drive.google.com/file/d/1RJpvcbY993iQREPvjXxnky5ZEgwW5VZk/view?usp=sharing
 - Tasarım (Stitch): https://stitch.google.com/projects/608603315680857711
 - v1 demo (Cypress koşusu): https://github.com/eceyologlu2003-bot/alarmlar-sustu/raw/main/cypress/videos/alarmlar.cy.js.mp4
 
